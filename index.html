@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyBloom – Kerala University BSc Zoology</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --cream:#fdf6ec;
+  --deep:#1a0a2e;
+  --plum:#4a1070;
+  --rose:#e85d8a;
+  --gold:#f5c842;
+  --sage:#5a8f6a;
+  --sky:#3fa8d4;
+  --chem:#e85d8a;
+  --zoo:#3fa8d4;
+  --bot:#5a8f6a;
+  --r:#f0544f;
+  --g:#5a8f6a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--cream);color:var(--deep);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* BG texture */
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse at 10% 20%,rgba(232,93,138,0.08) 0%,transparent 50%),
+  radial-gradient(ellipse at 90% 80%,rgba(63,168,212,0.08) 0%,transparent 50%),
+  radial-gradient(ellipse at 50% 50%,rgba(90,143,106,0.05) 0%,transparent 70%);
+  pointer-events:none;z-index:0}
+
+/* ───── HERO ───── */
+#hero{position:relative;z-index:1;text-align:center;padding:56px 24px 40px;animation:fadeUp .8s ease both}
+.hero-badge{display:inline-block;background:var(--plum);color:#fff;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;padding:6px 18px;border-radius:100px;margin-bottom:20px}
+#hero h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,6vw,4rem);line-height:1.1;color:var(--plum)}
+#hero h1 em{color:var(--rose);font-style:italic}
+#hero p{margin:14px auto 0;max-width:520px;color:#555;font-size:1rem;line-height:1.6}
+.subject-pills{display:flex;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.pill{padding:6px 18px;border-radius:100px;font-size:13px;font-weight:600;letter-spacing:.5px}
+.pill.c{background:rgba(232,93,138,.12);color:var(--chem);border:1.5px solid var(--chem)}
+.pill.z{background:rgba(63,168,212,.12);color:var(--zoo);border:1.5px solid var(--zoo)}
+.pill.b{background:rgba(90,143,106,.12);color:var(--bot);border:1.5px solid var(--bot)}
+
+/* ───── TIMETABLE CARD ───── */
+#timetable{position:relative;z-index:1;max-width:960px;margin:0 auto 48px;padding:0 16px}
+.section-title{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--plum);margin-bottom:20px;text-align:center}
+.days-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.day-card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 2px 16px rgba(74,16,112,.07);border:1.5px solid transparent;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;animation:fadeUp .5s ease both}
+.day-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.day-card.chem::before{background:var(--chem)}
+.day-card.zoo::before{background:var(--zoo)}
+.day-card.bot::before{background:var(--bot)}
+.day-card.rev::before{background:linear-gradient(90deg,var(--chem),var(--zoo),var(--bot))}
+.day-card:hover{border-color:var(--plum);transform:translateY(-3px);box-shadow:0 8px 32px rgba(74,16,112,.14)}
+.day-num{font-family:'DM Mono',monospace;font-size:11px;color:#999;margin-bottom:6px}
+.day-subj{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.day-subj.chem{color:var(--chem)} .day-subj.zoo{color:var(--zoo)} .day-subj.bot{color:var(--bot)} .day-subj.rev{color:var(--plum)}
+.day-title{font-weight:600;font-size:.92rem;line-height:1.4;color:var(--deep)}
+.day-meta{margin-top:10px;font-size:12px;color:#888}
+.start-btn{margin-top:12px;width:100%;padding:9px;border-radius:10px;border:none;font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:all .2s}
+.start-btn.chem{background:rgba(232,93,138,.1);color:var(--chem)}
+.start-btn.zoo{background:rgba(63,168,212,.1);color:var(--zoo)}
+.start-btn.bot{background:rgba(90,143,106,.1);color:var(--bot)}
+.start-btn.rev{background:rgba(74,16,112,.1);color:var(--plum)}
+.start-btn:hover{filter:brightness(.92)}
+
+/* ───── MODAL OVERLAY ───── */
+#modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(26,10,46,.55);backdrop-filter:blur(6px);align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 16px}
+#modal.open{display:flex}
+.modal-box{background:#fff;border-radius:24px;width:100%;max-width:720px;margin:auto;overflow:hidden;animation:slideUp .35s ease both;box-shadow:0 24px 80px rgba(26,10,46,.25)}
+.modal-head{padding:28px 32px 20px;position:relative}
+.modal-head h2{font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--deep)}
+.modal-head .subj-tag{display:inline-block;padding:4px 14px;border-radius:100px;font-size:12px;font-weight:600;margin-bottom:10px}
+.modal-head .subj-tag.chem{background:rgba(232,93,138,.12);color:var(--chem)}
+.modal-head .subj-tag.zoo{background:rgba(63,168,212,.12);color:var(--zoo)}
+.modal-head .subj-tag.bot{background:rgba(90,143,106,.12);color:var(--bot)}
+.modal-head .subj-tag.rev{background:rgba(74,16,112,.12);color:var(--plum)}
+.close-btn{position:absolute;top:20px;right:24px;background:none;border:none;font-size:24px;cursor:pointer;color:#999;line-height:1}
+.close-btn:hover{color:var(--deep)}
+.modal-progress{height:5px;background:#f0e8f8}
+.modal-progress-fill{height:100%;transition:width .4s ease;border-radius:0 4px 4px 0}
+.modal-progress-fill.chem{background:var(--chem)}
+.modal-progress-fill.zoo{background:var(--zoo)}
+.modal-progress-fill.bot{background:var(--bot)}
+.modal-progress-fill.rev{background:var(--plum)}
+
+/* ───── QUESTION AREA ───── */
+#q-area{padding:28px 32px 32px}
+.q-counter{font-family:'DM Mono',monospace;font-size:12px;color:#aaa;margin-bottom:6px}
+.q-type-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:6px;margin-bottom:14px;text-transform:uppercase}
+.q-type-badge.mcq{background:#fff3e0;color:#e65100}
+.q-type-badge.tf{background:#e8f5e9;color:#2e7d32}
+.q-type-badge.fill{background:#e3f2fd;color:#1565c0}
+.q-type-badge.short{background:#fce4ec;color:#880e4f}
+.q-type-badge.long{background:#f3e5f5;color:#6a1b9a}
+.q-type-badge.match{background:#e0f7fa;color:#00695c}
+.q-text{font-size:1.05rem;font-weight:500;line-height:1.6;margin-bottom:22px;color:var(--deep)}
+
+/* MCQ */
+.mcq-opts{display:flex;flex-direction:column;gap:10px}
+.mcq-opt{padding:13px 18px;border-radius:12px;border:2px solid #eee;background:#fafafa;cursor:pointer;font-size:.95rem;transition:all .2s;text-align:left;font-family:'DM Sans',sans-serif}
+.mcq-opt:hover{border-color:#ccc;background:#f5f5f5}
+.mcq-opt.selected{border-color:var(--plum);background:rgba(74,16,112,.06)}
+.mcq-opt.correct{border-color:var(--g)!important;background:rgba(90,143,106,.1)!important;color:var(--g)}
+.mcq-opt.wrong{border-color:var(--r)!important;background:rgba(240,84,79,.08)!important;color:var(--r)}
+
+/* T/F */
+.tf-opts{display:flex;gap:14px}
+.tf-opt{flex:1;padding:16px;border-radius:14px;border:2px solid #eee;background:#fafafa;cursor:pointer;font-size:1rem;font-weight:600;text-align:center;transition:all .2s;font-family:'DM Sans',sans-serif}
+.tf-opt:hover{border-color:#ccc}
+.tf-opt.selected{border-color:var(--plum);background:rgba(74,16,112,.06)}
+.tf-opt.correct{border-color:var(--g)!important;background:rgba(90,143,106,.1)!important;color:var(--g)}
+.tf-opt.wrong{border-color:var(--r)!important;background:rgba(240,84,79,.08)!important;color:var(--r)}
+
+/* Fill / Short / Long / Match */
+.text-input{width:100%;padding:14px 16px;border-radius:12px;border:2px solid #eee;font-family:'DM Sans',sans-serif;font-size:.95rem;resize:vertical;outline:none;transition:border .2s;background:#fafafa}
+.text-input:focus{border-color:var(--plum)}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
+.match-row{display:contents}
+.match-label{background:#f5f0fc;border-radius:8px;padding:10px 14px;font-size:.9rem}
+.match-sel{padding:10px 14px;border-radius:8px;border:2px solid #eee;font-family:'DM Sans',sans-serif;font-size:.9rem;background:#fafafa;outline:none}
+.match-sel:focus{border-color:var(--plum)}
+
+/* Explanation */
+.explanation{margin-top:18px;padding:14px 18px;border-radius:12px;background:#f8f4ff;border-left:4px solid var(--plum);font-size:.9rem;color:#555;display:none}
+.explanation.show{display:block}
+.explanation strong{color:var(--plum)}
+
+/* Nav */
+.q-nav{display:flex;align-items:center;justify-content:space-between;margin-top:24px;gap:12px}
+.nav-btn{padding:11px 26px;border-radius:12px;border:none;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.95rem;cursor:pointer;transition:all .2s}
+.nav-btn.secondary{background:#f0e8f8;color:var(--plum)}
+.nav-btn.secondary:hover{background:#e0d0f8}
+.nav-btn.primary{background:var(--plum);color:#fff}
+.nav-btn.primary:hover{background:#3a0855}
+.nav-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ───── RESULTS ───── */
+#results-area{display:none;padding:28px 32px 36px}
+.result-hero{text-align:center;padding:24px 0 28px}
+.score-ring{width:130px;height:130px;margin:0 auto 18px;position:relative}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .ring-bg{fill:none;stroke:#f0e8f8;stroke-width:10}
+.score-ring .ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-pct{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:700;color:var(--deep)}
+.score-label{font-size:11px;color:#aaa;margin-top:2px}
+.result-msg{font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:6px}
+.result-sub{font-size:.9rem;color:#777}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.stat-box{background:#fafafa;border-radius:14px;padding:16px;text-align:center;border:1.5px solid #eee}
+.stat-num{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700}
+.stat-num.green{color:var(--g)} .stat-num.red{color:var(--r)} .stat-num.blue{color:var(--sky)}
+.stat-lbl{font-size:11px;color:#aaa;margin-top:2px}
+.review-list{margin-top:8px}
+.review-item{padding:14px;border-radius:12px;margin-bottom:10px;font-size:.88rem;line-height:1.5}
+.review-item.ok{background:rgba(90,143,106,.07);border-left:3px solid var(--g)}
+.review-item.bad{background:rgba(240,84,79,.07);border-left:3px solid var(--r)}
+.review-item.skip{background:#f5f5f5;border-left:3px solid #ccc}
+.review-qnum{font-family:'DM Mono',monospace;font-size:11px;color:#aaa}
+.redo-btn{width:100%;padding:14px;border-radius:14px;border:none;background:var(--plum);color:#fff;font-family:'DM Sans',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;margin-top:20px;transition:all .2s}
+.redo-btn:hover{background:#3a0855}
+
+/* ───── ANIMATIONS ───── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+
+/* ───── RESPONSIVE ───── */
+@media(max-width:560px){
+  #q-area,#results-area,.modal-head{padding:20px}
+  .match-grid{grid-template-columns:1fr}
+  .result-stats{grid-template-columns:1fr 1fr}
+  .tf-opts{flex-direction:column}
+}
+
+/* Footer */
+footer{text-align:center;padding:32px 16px;color:#bbb;font-size:13px;position:relative;z-index:1}
+footer span{color:var(--rose)}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">📚 KERALA UNIVERSITY · FYUGP 2024</div>
+  <h1>Study<em>Bloom</em></h1>
+  <p>Your personalised daily exam portal — Semester II · June 2026</p>
+  <div class="subject-pills">
+    <span class="pill c">🧪 Chemistry</span>
+    <span class="pill z">🦋 Zoology</span>
+    <span class="pill b">🌿 Botany</span>
+  </div>
+</section>
+
+<!-- TIMETABLE -->
+<section id="timetable">
+  <p class="section-title">Pick a Day → Take the Test</p>
+  <div class="days-grid" id="days-grid"></div>
+</section>
+
+<!-- MODAL -->
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="subj-tag" id="m-tag"></span>
+      <h2 id="m-title"></h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-progress"><div class="modal-progress-fill" id="m-prog"></div></div>
+    <div id="q-area">
+      <div class="q-counter" id="q-counter"></div>
+      <span class="q-type-badge" id="q-type-badge"></span>
+      <div class="q-text" id="q-text"></div>
+      <div id="q-input-area"></div>
+      <div class="explanation" id="q-explanation"></div>
+      <div class="q-nav">
+        <button class="nav-btn secondary" id="prev-btn" onclick="prevQ()">← Back</button>
+        <button class="nav-btn primary" id="next-btn" onclick="nextQ()">Next →</button>
+      </div>
+    </div>
+    <div id="results-area"></div>
+  </div>
+</div>
+
+<footer>Made with <span>♥</span> for your study journey · StudyBloom 2026</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  DATA — All 19 days of question papers
+// ═══════════════════════════════════════════════════════════
+const DAYS = [
+{
+  date:"Jun 1", day:"Sunday", subj:"chem", label:"Chemistry",
+  topic:"Carbohydrates – Classification, Structures & Properties",
+  modules:"Module I – Units 1 & 2",
+  questions:[
+    {type:"mcq",q:"Carbohydrates that cannot be hydrolysed further are called:",opts:["Oligosaccharides","Polysaccharides","Monosaccharides","Disaccharides"],ans:2,exp:"Monosaccharides are the simplest carbohydrates and cannot be hydrolysed into simpler sugars."},
+    {type:"tf",q:"D-Glucose and L-Glucose are mirror images (enantiomers) of each other.",opts:["True","False"],ans:0,exp:"D and L forms are non-superimposable mirror images — they are enantiomers."},
+    {type:"mcq",q:"Mutarotation is the change in:",opts:["Molecular formula","Optical rotation","Melting point","Colour"],ans:1,exp:"Mutarotation is the change in optical rotation of a sugar solution due to interconversion of α and β anomers."},
+    {type:"fill",q:"The reference compound for assigning D and L configuration to sugars is ___________.",ans:"glyceraldehyde",exp:"D-glyceraldehyde is the reference compound. Sugars whose configuration at the penultimate carbon resembles D-glyceraldehyde are D-sugars."},
+    {type:"mcq",q:"Which of the following is a ketohexose?",opts:["Glucose","Galactose","Fructose","Mannose"],ans:2,exp:"Fructose is a ketohexose — it has a ketone group at C-2 and six carbons."},
+    {type:"short",q:"Distinguish between epimerization and mutarotation.",ans:"Epimerization: change in configuration at one specific carbon (e.g., C-2 in glucose→mannose). Mutarotation: interconversion of α and β anomers causing optical rotation change."},
+    {type:"mcq",q:"Pyranose ring structure is named after:",opts:["Pyran","Furan","Benzene","Dioxane"],ans:0,exp:"Pyranose rings are 6-membered rings resembling the structure of pyran."},
+    {type:"tf",q:"Ribose is a pentose sugar.",opts:["True","False"],ans:0,exp:"Ribose (C5H10O5) has five carbon atoms — it is a pentose sugar found in RNA."},
+    {type:"mcq",q:"Which sugars are epimers of glucose?",opts:["Fructose & Galactose","Galactose & Mannose","Ribose & Deoxyribose","Sucrose & Lactose"],ans:1,exp:"Galactose (differs at C-4) and Mannose (differs at C-2) are epimers of glucose."},
+    {type:"long",q:"Describe the formation of Haworth projection of glucose from its open-chain form.",ans:"Open-chain glucose cyclises via the reaction of the C-1 aldehyde with the C-5 OH, forming a 6-membered pyranose ring. The OH at C-1 can be axial (α) or equatorial (β), giving two anomers. Haworth formula is drawn as a flat hexagonal ring with substituents above/below."},
+  ]
+},
+{
+  date:"Jun 2", day:"Monday", subj:"chem", label:"Chemistry",
+  topic:"Disaccharides & Polysaccharides",
+  modules:"Module I – Units 3 & 4",
+  questions:[
+    {type:"mcq",q:"The glycosidic bond in sucrose involves:",opts:["C-1 of glucose & C-4 of fructose","C-1 of glucose & C-2 of fructose","C-1 of glucose & C-6 of fructose","C-2 of glucose & C-1 of fructose"],ans:1,exp:"Sucrose has an α(1→2)β glycosidic bond between C-1 of α-glucose and C-2 of β-fructose."},
+    {type:"tf",q:"Sucrose is a reducing sugar.",opts:["True","False"],ans:1,exp:"Sucrose is non-reducing because both anomeric carbons (C-1 of glucose and C-2 of fructose) are involved in the glycosidic bond."},
+    {type:"mcq",q:"Inversion of sucrose produces:",opts:["Glucose + Galactose","Glucose + Fructose","Maltose + Glucose","Lactose + Galactose"],ans:1,exp:"Hydrolysis (inversion) of sucrose yields one molecule each of glucose and fructose — called invert sugar."},
+    {type:"mcq",q:"The repeating unit of cellulose is linked by:",opts:["α(1→4) glycosidic bond","β(1→4) glycosidic bond","α(1→6) glycosidic bond","β(1→6) glycosidic bond"],ans:1,exp:"Cellulose is a structural polysaccharide made of β-D-glucose units linked by β(1→4) glycosidic bonds."},
+    {type:"fill",q:"Glycosaminoglycans are also known as ___________ polysaccharides.",ans:"mucopolysaccharides",exp:"Glycosaminoglycans (GAGs) were formerly called mucopolysaccharides; examples include hyaluronic acid and heparin."},
+    {type:"mcq",q:"Which disaccharide is found in milk?",opts:["Sucrose","Maltose","Lactose","Cellobiose"],ans:2,exp:"Lactose (glucose + galactose) is naturally found in milk and is also called 'milk sugar'."},
+    {type:"short",q:"What is meant by 'inversion of sucrose'? Name the enzyme responsible.",ans:"Hydrolysis of sucrose by acid or enzyme invertase (sucrase) produces equimolar glucose and fructose. The optical rotation changes from +66.5° (dextrorotatory) to -39.8° (levorotatory) — hence 'inversion'."},
+    {type:"tf",q:"Starch and glycogen both have α(1→4) linkages in their main chain.",opts:["True","False"],ans:0,exp:"Both starch (amylopectin) and glycogen have α(1→4) main chain linkages; branching occurs via α(1→6) bonds."},
+    {type:"mcq",q:"Chondroitin sulphate is an example of:",opts:["Structural polysaccharide","Glycosaminoglycan","Storage polysaccharide","Simple sugar"],ans:1,exp:"Chondroitin sulphate is a glycosaminoglycan found in cartilage, bone, and other connective tissues."},
+    {type:"long",q:"Compare the structures of starch, glycogen and cellulose.",ans:"Starch: amylose (α1→4 linear) + amylopectin (α1→4 with α1→6 branches every 24-30 units). Glycogen: similar to amylopectin but more highly branched (every 8-12 units). Cellulose: unbranched β1→4 chains giving rigid fibrous structure. Starch/glycogen are storage molecules; cellulose is structural."},
+  ]
+},
+{
+  date:"Jun 3", day:"Tuesday", subj:"chem", label:"Chemistry",
+  topic:"Amino Acids – Classification & Peptide Synthesis",
+  modules:"Module II – Units 5 & 6",
+  questions:[
+    {type:"mcq",q:"The isoelectric point of an amino acid is the pH at which it:",opts:["Is fully ionised","Exists as a zwitterion with net zero charge","Has maximum solubility","Is positively charged"],ans:1,exp:"At the isoelectric point (pI), the amino acid carries equal positive and negative charges — net charge is zero (zwitterion form)."},
+    {type:"fill",q:"The amino acid that acts as a precursor to serotonin is ___________.",ans:"tryptophan",exp:"Tryptophan is converted to serotonin via 5-hydroxytryptophan. It is an essential amino acid."},
+    {type:"mcq",q:"Which amino acid contains a sulphur atom in its side chain?",opts:["Glycine","Serine","Cysteine","Threonine"],ans:2,exp:"Cysteine has a thiol (-SH) group in its side chain. Methionine also contains sulphur."},
+    {type:"tf",q:"Glycine is the only amino acid without an asymmetric carbon.",opts:["True","False"],ans:0,exp:"Glycine (H₂N-CH₂-COOH) has two hydrogen atoms on the α-carbon, so it has no chiral centre and is optically inactive."},
+    {type:"mcq",q:"The Carbobenzoxy (Cbz) group is used in peptide synthesis to protect:",opts:["Carboxyl group","Amino group","Thiol group","Hydroxyl group"],ans:1,exp:"Cbz (benzyloxycarbonyl) is an N-protecting group used to block the α-amino group during peptide bond formation."},
+    {type:"mcq",q:"Sheehan's synthesis is used to synthesise:",opts:["Oxytocin","Penicillin","Glycine","Insulin"],ans:1,exp:"John Sheehan developed the first total synthesis of penicillin in 1957 using this method."},
+    {type:"short",q:"What is a zwitterion? Draw the zwitterionic form of alanine.",ans:"A zwitterion is a molecule that carries both a positive and a negative charge. Alanine zwitterion: CH₃-CH(NH₃⁺)-COO⁻. The amino group is protonated and carboxyl group is deprotonated at physiological pH."},
+    {type:"tf",q:"All essential amino acids must be obtained from the diet.",opts:["True","False"],ans:0,exp:"Essential amino acids (Phe, Val, Thr, Trp, Ile, Met, Leu, Lys, His) cannot be synthesised by the human body and must be obtained from food."},
+    {type:"mcq",q:"A peptide bond is formed between:",opts:["Two carboxyl groups","Amino group of one amino acid and carboxyl group of another","Two amino groups","A carboxyl and a hydroxyl group"],ans:1,exp:"A peptide bond is an amide bond formed by condensation between the -NH₂ of one amino acid and the -COOH of another, releasing water."},
+    {type:"long",q:"Describe the synthesis of glycine. Mention the chemical steps involved.",ans:"Gabriel phthalimide synthesis: phthalimide → potassium salt (KOH) → N-carboxymethylphthalimide (reaction with ClCH₂COOH) → hydrolysis with HCl gives glycine. Alternatively: Strecker synthesis uses HCHO + NH₃ + HCN → aminonitrile → hydrolysis → glycine."},
+  ]
+},
+{
+  date:"Jun 4", day:"Wednesday", subj:"chem", label:"Chemistry",
+  topic:"Proteins & Nucleic Acids",
+  modules:"Module II – Units 7 & 8",
+  questions:[
+    {type:"mcq",q:"The primary structure of a protein refers to:",opts:["3D folding","Hydrogen bonding pattern","Sequence of amino acids","Subunit arrangement"],ans:2,exp:"Primary structure is the linear sequence of amino acids joined by peptide bonds — it is determined by the gene."},
+    {type:"mcq",q:"The α-helix and β-pleated sheet are examples of protein's:",opts:["Primary structure","Secondary structure","Tertiary structure","Quaternary structure"],ans:1,exp:"Secondary structure involves hydrogen bonding within the polypeptide chain forming α-helices and β-sheets."},
+    {type:"tf",q:"Denaturation of a protein permanently destroys its biological activity.",opts:["True","False"],ans:1,exp:"Denaturation is often reversible (renaturation). For example, ribonuclease can be renatured — its primary structure is intact, so it can refold."},
+    {type:"mcq",q:"Biuret test is positive for:",opts:["Amino acids","Proteins with ≥2 peptide bonds","Glucose","Lipids"],ans:1,exp:"Biuret reagent (NaOH + CuSO₄) gives a violet colour with proteins containing two or more peptide bonds."},
+    {type:"fill",q:"The sugar present in RNA is ___________, while DNA contains ___________.",ans:"ribose; deoxyribose",exp:"RNA contains ribose (2'-OH present); DNA contains deoxyribose (2'-OH absent), making DNA more stable."},
+    {type:"mcq",q:"Which purine base is found in both DNA and RNA?",opts:["Thymine","Uracil","Adenine","Cytosine"],ans:2,exp:"Adenine and Guanine are purines found in both DNA and RNA. Thymine is DNA-only; Uracil is RNA-only."},
+    {type:"short",q:"What are nucleosides and nucleotides? How do they differ?",ans:"Nucleoside = nitrogenous base + sugar (pentose). Nucleotide = nucleoside + one or more phosphate groups. Example: adenosine is a nucleoside; AMP/ADP/ATP are nucleotides."},
+    {type:"mcq",q:"In DNA, adenine pairs with thymine by:",opts:["2 hydrogen bonds","3 hydrogen bonds","1 hydrogen bond","Covalent bond"],ans:0,exp:"A-T base pairing involves 2 hydrogen bonds; G-C pairing involves 3 hydrogen bonds."},
+    {type:"tf",q:"Pyrimidines are smaller (single-ring) nitrogenous bases.",opts:["True","False"],ans:0,exp:"Pyrimidines (Cytosine, Thymine, Uracil) have a single heterocyclic ring. Purines (Adenine, Guanine) have a fused bicyclic ring."},
+    {type:"long",q:"Describe the quaternary structure of haemoglobin and explain how it relates to protein function.",ans:"Haemoglobin has quaternary structure: 4 subunits (2α + 2β chains) each holding a haem group. Subunits interact via non-covalent forces. Cooperative binding: O₂ binding to one subunit increases affinity of others (sigmoid O₂ dissociation curve). This is possible only with quaternary structure — myoglobin (single chain) shows hyperbolic curve."},
+  ]
+},
+{
+  date:"Jun 5", day:"Thursday", subj:"chem", label:"Chemistry",
+  topic:"Nucleic Acids – Replication & Solutions",
+  modules:"Module II Unit 9 & Module III Unit 14",
+  questions:[
+    {type:"mcq",q:"DNA replication is described as:",opts:["Conservative","Semiconservative","Dispersive","Non-conservative"],ans:1,exp:"Meselson-Stahl experiment (1958) proved DNA replication is semiconservative — each new double helix has one old and one new strand."},
+    {type:"fill",q:"The enzyme that unwinds the DNA double helix during replication is ___________.",ans:"helicase",exp:"Helicase breaks hydrogen bonds between base pairs to unwind the double helix at the replication fork."},
+    {type:"mcq",q:"Molarity is defined as:",opts:["Moles of solute per kg of solvent","Moles of solute per litre of solution","Equivalents per litre","Mass fraction × 100"],ans:1,exp:"Molarity (M) = moles of solute / volume of solution in litres. Units: mol/L or M."},
+    {type:"tf",q:"Normality depends on the type of reaction (acid-base, redox, etc.).",opts:["True","False"],ans:0,exp:"Normality = equivalents/L. The equivalent weight differs for acid-base, precipitation, and redox reactions for the same compound."},
+    {type:"mcq",q:"If 40g of NaOH (MW=40) is dissolved in 2 litres of solution, its molarity is:",opts:["0.25 M","0.5 M","1 M","2 M"],ans:1,exp:"Moles of NaOH = 40/40 = 1 mol. Molarity = 1/2 = 0.5 M."},
+    {type:"mcq",q:"Mole fraction of a solute is:",opts:["Moles of solute/total moles","Mass of solute/mass of solution","Moles of solute/volume","None of these"],ans:0,exp:"Mole fraction (χ) = moles of solute / (moles of solute + moles of solvent). It is dimensionless."},
+    {type:"short",q:"What is Okazaki fragment? Why are they formed on the lagging strand?",ans:"Okazaki fragments are short DNA segments synthesised on the lagging strand. DNA polymerase can only add nucleotides 5'→3', so the lagging strand is synthesised in fragments in the direction away from the replication fork. These fragments are later joined by DNA ligase."},
+    {type:"fill",q:"A 10% w/v glucose solution contains ___ g of glucose per 100 mL of solution.",ans:"10",exp:"w/v percentage = (mass of solute/volume of solution) × 100. So 10% means 10g per 100 mL."},
+    {type:"mcq",q:"Which enzyme seals the Okazaki fragments?",opts:["Helicase","Primase","DNA ligase","Topoisomerase"],ans:2,exp:"DNA ligase joins adjacent Okazaki fragments by forming a phosphodiester bond between them."},
+    {type:"long",q:"Calculate the molality, molarity, and mole fraction of a 10% w/w aqueous NaCl solution (density 1.07 g/mL, MW NaCl=58.5).",ans:"In 100g solution: NaCl=10g, water=90g. Moles NaCl=10/58.5=0.171 mol. Molality=0.171/0.09=1.9 m. Volume=100/1.07=93.45 mL. Molarity=0.171/0.09345=1.83 M. Mole fraction of NaCl=0.171/(0.171+90/18)=0.171/5.171=0.033."},
+  ]
+},
+{
+  date:"Jun 6", day:"Friday", subj:"chem", label:"Chemistry",
+  topic:"Diffusion, Osmosis & Colloidal Systems",
+  modules:"Module III – Units 15, 16, 17 & 18",
+  questions:[
+    {type:"mcq",q:"Osmosis is the movement of:",opts:["Solute from low to high concentration","Solvent through a semipermeable membrane from dilute to concentrated solution","Solute through any membrane","Water against concentration gradient"],ans:1,exp:"Osmosis: movement of solvent (usually water) through a semipermeable membrane from a region of lower solute concentration to higher."},
+    {type:"tf",q:"A cell placed in a hypertonic solution will swell.",opts:["True","False"],ans:1,exp:"A cell in hypertonic solution loses water by osmosis and shrinks (plasmolysis). Swelling occurs in hypotonic solution."},
+    {type:"mcq",q:"Colloidal particles range in size from:",opts:["<1 nm","1–100 nm","100 nm–1 mm",">1 mm"],ans:1,exp:"Colloid particle size ranges from 1 to 100 nm (1–1000 Å), intermediate between true solutions and coarse suspensions."},
+    {type:"mcq",q:"The Tyndall effect is observed in:",opts:["True solutions","Colloidal solutions","Suspensions","All solutions"],ans:1,exp:"Tyndall effect is the scattering of light by colloidal particles, making the beam visible when passed through a colloid."},
+    {type:"fill",q:"Lyophilic sols are also called ___________ sols.",ans:"reversible",exp:"Lyophilic (solvent-loving) sols are stable and can be reformed after coagulation — hence called reversible sols."},
+    {type:"tf",q:"Donnan equilibrium involves unequal distribution of ions across a membrane due to non-diffusible ions.",opts:["True","False"],ans:0,exp:"Donnan equilibrium: a non-diffusible ion (e.g., protein-) on one side of a membrane restricts distribution of diffusible ions, creating a potential difference."},
+    {type:"mcq",q:"Which of the following is an example of a lyophobic sol?",opts:["Starch in water","Gelatin in water","Gold sol in water","Gum arabic in water"],ans:2,exp:"Gold sol (metal in water) is lyophobic — the dispersed phase has no affinity for the dispersion medium. It is irreversible."},
+    {type:"short",q:"What are emulsions? Give one example and name the emulsifying agent used.",ans:"Emulsions are colloidal dispersions of one liquid in another immiscible liquid. Example: Milk (fat droplets in water; casein is emulsifying agent). Oil-in-water (O/W) or water-in-oil (W/O) types exist."},
+    {type:"mcq",q:"Electrophoresis demonstrates that colloidal particles:",opts:["Are electrically neutral","Carry electric charge","Are very large","Don't move in electric field"],ans:1,exp:"In electrophoresis, colloidal particles migrate toward the oppositely charged electrode, proving they carry electric charge."},
+    {type:"long",q:"Explain Donnan membrane equilibrium with a suitable example.",ans:"When a non-diffusible ion (e.g., Na⁺-protein⁻ on left side of membrane) is present, diffusible ions distribute unequally. If NaCl is added to the right side: [Na⁺]L/[Na⁺]R = [Cl⁻]R/[Cl⁻]L (Donnan ratio). This leads to osmotic pressure and potential difference (membrane potential). Biological relevance: explains unequal ion distribution across cell membranes."},
+  ]
+},
+{
+  date:"Jun 7", day:"Saturday", subj:"chem", label:"Chemistry",
+  topic:"pH, Buffers & Henderson-Hasselbalch",
+  modules:"Module III – Units 19, 20 & 21",
+  questions:[
+    {type:"mcq",q:"The pH of pure water at 25°C is:",opts:["0","7","14","1"],ans:1,exp:"Pure water dissociates: Kw = [H⁺][OH⁻] = 10⁻¹⁴. So [H⁺] = 10⁻⁷ M, pH = 7."},
+    {type:"fill",q:"Henderson-Hasselbalch equation: pH = pKa + log ___________.",ans:"[A⁻]/[HA]",exp:"pH = pKa + log([conjugate base]/[weak acid]). Useful for calculating pH of buffer solutions."},
+    {type:"mcq",q:"A buffer is most effective at a pH equal to:",opts:["2× pKa","pKa ± 1","pKa","pKa/2"],ans:2,exp:"A buffer works best (maximum buffering capacity) when pH = pKa, i.e., when [HA] = [A⁻]."},
+    {type:"tf",q:"The bicarbonate buffer system (H₂CO₃/HCO₃⁻) is the major blood buffer.",opts:["True","False"],ans:0,exp:"The bicarbonate buffer (pKa ≈ 6.1) is the most important extracellular buffer in blood, regulated by lungs (CO₂) and kidneys (HCO₃⁻)."},
+    {type:"mcq",q:"If the pH of a buffer is 6 and pKa of weak acid is 5, the ratio [A⁻]/[HA] is:",opts:["10","0.1","100","1"],ans:0,exp:"pH = pKa + log([A⁻]/[HA]) → 6 = 5 + log(ratio) → log(ratio) = 1 → ratio = 10."},
+    {type:"mcq",q:"Bronsted-Lowry acid is defined as:",opts:["Electron pair acceptor","Proton donor","Electron pair donor","Proton acceptor"],ans:1,exp:"Bronsted-Lowry acid = proton (H⁺) donor. Bronsted-Lowry base = proton acceptor."},
+    {type:"short",q:"What is pKa? What does a low pKa value indicate about an acid?",ans:"pKa = -log(Ka). A low pKa means a high Ka, indicating a strong acid that readily donates protons (more ionised). A high pKa indicates a weak acid."},
+    {type:"tf",q:"Lewis acids accept electron pairs.",opts:["True","False"],ans:0,exp:"Lewis acid = electron pair acceptor. Lewis base = electron pair donor. This is broader than Bronsted-Lowry definition."},
+    {type:"mcq",q:"The phosphate buffer system is important in:",opts:["Blood plasma","Intracellular fluid","Saliva","Stomach"],ans:1,exp:"Phosphate buffer (H₂PO₄⁻/HPO₄²⁻, pKa 7.2) is the major intracellular buffer; it also functions in urine."},
+    {type:"long",q:"A weak acid HA has pKa = 4.76. Calculate the pH of a buffer containing 0.1M HA and 0.15M A⁻.",ans:"pH = pKa + log([A⁻]/[HA]) = 4.76 + log(0.15/0.10) = 4.76 + log(1.5) = 4.76 + 0.176 = 4.936 ≈ 4.94. This buffer resists pH change and is effective between pH 3.76 and 5.76."},
+  ]
+},
+{
+  date:"Jun 8", day:"Sunday", subj:"chem", label:"Chemistry",
+  topic:"Heterocyclics, Metalloporphyrins & Bioinorganic Chemistry",
+  modules:"Module IV – Units 10, 11, 12 & 13",
+  questions:[
+    {type:"mcq",q:"Pyridine has how many nitrogen atoms in its ring?",opts:["0","1","2","3"],ans:1,exp:"Pyridine is a 6-membered aromatic heterocycle with one nitrogen atom. Its formula is C₅H₅N."},
+    {type:"tf",q:"Haem group contains iron in the Fe²⁺ (ferrous) state in oxyhaemoglobin.",opts:["True","False"],ans:0,exp:"In both deoxyhaemoglobin and oxyhaemoglobin, iron remains as Fe²⁺. When oxidised to Fe³⁺, it forms methaemoglobin (non-functional)."},
+    {type:"mcq",q:"Chlorophyll contains which metal at its centre?",opts:["Iron","Magnesium","Copper","Zinc"],ans:1,exp:"Chlorophyll is a magnesium porphyrin — Mg²⁺ is coordinated at the centre of the porphyrin ring."},
+    {type:"fill",q:"The enzyme nitrogenase catalyses the conversion of N₂ to ___________.",ans:"ammonia (NH₃)",exp:"Biological nitrogen fixation: N₂ + 8H⁺ + 8e⁻ → 2NH₃ + H₂. Nitrogenase contains Mo-Fe and Fe-Fe protein components."},
+    {type:"mcq",q:"Myoglobin differs from haemoglobin in that it:",opts:["Contains no haem group","Is a monomer (single chain)","Cannot bind oxygen","Contains copper"],ans:1,exp:"Myoglobin is a monomeric protein (one polypeptide chain + one haem group). Haemoglobin is a tetramer (4 subunits)."},
+    {type:"mcq",q:"The Bohr effect describes:",opts:["O₂ carrying capacity of Hb increases with CO₂","Hb releases O₂ more readily at low pH","Both A and B","Neither"],ans:1,exp:"Bohr effect: increased CO₂/H⁺ (lower pH) decreases Hb's affinity for O₂, promoting O₂ release to tissues."},
+    {type:"short",q:"Name any four trace elements and their biological roles.",ans:"Fe – haemoglobin, oxygen transport. Zn – carbonic anhydrase, insulin storage. Cu – cytochrome oxidase, ceruloplasmin. Mn – superoxide dismutase, photosynthesis (PSII). Co – vitamin B₁₂ (cobalamin)."},
+    {type:"tf",q:"Purine has a bicyclic ring system consisting of pyrimidine and imidazole rings fused together.",opts:["True","False"],ans:0,exp:"Purine = pyrimidine ring fused with imidazole ring. Adenine and guanine are purines found in nucleic acids."},
+    {type:"mcq",q:"Which cytochrome is the terminal oxidase in the electron transport chain?",opts:["Cytochrome a","Cytochrome b","Cytochrome c","Cytochrome a₃ (complex IV)"],ans:3,exp:"Cytochrome oxidase (Complex IV / cytochrome a+a₃) is the final electron acceptor, reducing O₂ to H₂O."},
+    {type:"long",q:"Describe the role of haemoglobin in O₂ and CO₂ transport.",ans:"O₂ transport: Hb (Hb + O₂ → HbO₂) in lungs; cooperative binding (sigmoid curve). CO₂ transport: (1) dissolved in plasma ~7%, (2) as HbCO₂ (carbaminohaemoglobin) ~23%, (3) as HCO₃⁻ ~70% — CO₂ + H₂O ⇌ H₂CO₃ ⇌ H⁺ + HCO₃⁻ (carbonic anhydrase). Bohr & Haldane effects regulate the exchange at tissues and lungs."},
+  ]
+},
+{
+  date:"Jun 9", day:"Monday", subj:"chem", label:"Chemistry",
+  topic:"Full Chemistry Revision – All Modules",
+  modules:"Modules I, II, III & IV",
+  questions:[
+    {type:"mcq",q:"Which of the following is a non-reducing disaccharide?",opts:["Maltose","Lactose","Cellobiose","Sucrose"],ans:3,exp:"Sucrose is non-reducing as both anomeric carbons are involved in the glycosidic bond."},
+    {type:"mcq",q:"The Ninhydrin test is used to detect:",opts:["Reducing sugars","Amino acids & proteins","Nucleic acids","Lipids"],ans:1,exp:"Ninhydrin reacts with free amino groups of amino acids and proteins to give a purple (Ruhemann's purple) colour."},
+    {type:"mcq",q:"Semiconservative DNA replication was proved by:",opts:["Watson & Crick","Kornberg","Meselson & Stahl","Avery & MacLeod"],ans:2,exp:"Meselson-Stahl (1958) used ¹⁵N/¹⁴N labelling in E.coli to prove semiconservative replication."},
+    {type:"mcq",q:"A solution with pH 3 is how many times more acidic than pH 5?",opts:["2×","10×","100×","1000×"],ans:2,exp:"pH 3 vs pH 5: difference of 2 units. [H⁺] is 10² = 100 times greater at pH 3."},
+    {type:"tf",q:"The Tyndall effect is shown by true solutions.",opts:["True","False"],ans:1,exp:"True solutions do not show Tyndall effect (particles too small to scatter light). Only colloids show it."},
+    {type:"mcq",q:"β-pleated sheet is stabilised by:",opts:["Disulphide bonds","Van der Waals forces","Hydrogen bonds between adjacent chains","Ionic bonds"],ans:2,exp:"β-pleated sheets are stabilised by hydrogen bonds between NH and CO groups of adjacent polypeptide chains."},
+    {type:"fill",q:"The coordination number of iron in haemoglobin is ___________.",ans:"6",exp:"Iron (Fe²⁺) in haem has coordination number 6: four bonds to N of porphyrin, one to proximal histidine, one to O₂ (or distal histidine)."},
+    {type:"mcq",q:"Which polysaccharide is used as an anticoagulant?",opts:["Starch","Heparin","Cellulose","Glycogen"],ans:1,exp:"Heparin is a sulphated glycosaminoglycan that inhibits thrombin and factor Xa, used as an anticoagulant."},
+    {type:"match",q:"Match the colour test with what it detects:",pairs:[["Biuret test","Protein (≥2 peptide bonds)"],["Molisch test","Carbohydrates"],["Millon's test","Tyrosine (phenolic amino acids)"],["Xanthoproteic test","Aromatic amino acids"]],exp:"Biuret→proteins, Molisch→carbohydrates (H₂SO₄ + α-naphthol), Millon's→tyrosine (pink-red), Xanthoproteic→aromatic AAs (yellow due to nitration)."},
+    {type:"long",q:"Summarise the biological importance of nucleic acids.",ans:"DNA: stores genetic information; template for replication and transcription; has double helix structure (Watson-Crick). RNA: mRNA (carries genetic code to ribosomes), tRNA (adaptor, carries amino acids), rRNA (structural component of ribosome). Nucleotides also serve as energy currency (ATP), coenzymes (NAD⁺, FAD, CoA), and signalling molecules (cAMP)."},
+  ]
+},
+{
+  date:"Jun 10", day:"Tuesday", subj:"zoo", label:"Zoology",
+  topic:"Phylum Annelida – Characters, Classification & Vermicomposting",
+  modules:"Module I – Units 1.1, 1.2 & 1.3",
+  questions:[
+    {type:"mcq",q:"Annelids are characterised by which type of body cavity?",opts:["Acoelomate","Pseudocoelomate","True coelom","Haemocoel"],ans:2,exp:"Annelida possesses a true coelom (schizocoel) lined by mesoderm on both sides."},
+    {type:"fill",q:"The excretory organs in Annelida are called ___________.",ans:"nephridia",exp:"Nephridia are the excretory organs of annelids. Earthworms have septal nephridia in each segment."},
+    {type:"mcq",q:"Nereis (ragworm) belongs to the class:",opts:["Oligochaeta","Hirudinea","Polychaeta","Clitellata"],ans:2,exp:"Nereis is a polychaete (many setae per segment, parapodia present, separate sexes, marine habitat)."},
+    {type:"tf",q:"Leeches (Hirudinea) have suckers but no setae.",opts:["True","False"],ans:0,exp:"Hirudinea (leeches) lack setae but possess an anterior and posterior sucker for attachment and locomotion."},
+    {type:"mcq",q:"Vermicomposting uses which species of earthworm most commonly?",opts:["Lumbricus terrestris","Eisenia fetida","Pheretima posthuma","Megascolex sp."],ans:1,exp:"Eisenia fetida (red wiggler / tiger worm) is the most widely used species in vermicomposting worldwide."},
+    {type:"match",q:"Match the annelid class with its representative organism:",pairs:[["Polychaeta","Nereis (ragworm)"],["Oligochaeta","Earthworm (Pheretima)"],["Hirudinea","Leech (Hirudinaria)"]],exp:"Polychaeta: marine, parapodia, many setae. Oligochaeta: terrestrial/freshwater, few setae, clitellum. Hirudinea: ectoparasites/predators, suckers, no setae."},
+    {type:"short",q:"What are parapodia? What is their function in Nereis?",ans:"Parapodia are fleshy, paired lateral appendages on each segment of Nereis. They bear setae (chaetae) and function in locomotion (crawling/swimming) and gas exchange (well vascularised)."},
+    {type:"tf",q:"The clitellum is present in all annelids.",opts:["True","False"],ans:1,exp:"Clitellum is present only in Oligochaeta and Hirudinea (class Clitellata). Polychaeta lack a clitellum."},
+    {type:"mcq",q:"Vermicompost is rich in:",opts:["NPK nutrients, microbes and humus","Only nitrogen","Only phosphorus","Heavy metals"],ans:0,exp:"Vermicompost contains NPK, micronutrients, beneficial microbes, enzymes, and humus — making it a superior organic fertiliser."},
+    {type:"long",q:"Write a detailed note on vermicomposting — process, organisms used, and advantages.",ans:"Vermicomposting: decomposition of organic waste using earthworms. Organism: Eisenia fetida, Lumbricus rubellus. Process: bedding (coir/straw) → add kitchen/farm waste → earthworms ingest and egest casts → 60-90 days → compost ready. Advantages: (1) improves soil structure, (2) rich in NPK, (3) increases microbial activity, (4) eco-friendly waste management, (5) cheaper than chemical fertilisers, (6) improves water retention."},
+  ]
+},
+{
+  date:"Jun 11", day:"Wednesday", subj:"zoo", label:"Zoology",
+  topic:"Phylum Arthropoda – Characters & Classification",
+  modules:"Module II – Units 2.1 & 2.2",
+  questions:[
+    {type:"mcq",q:"The exoskeleton of arthropods is made of:",opts:["Cellulose","Chitin","Keratin","Collagen"],ans:1,exp:"Arthropod exoskeleton is made of chitin (a polysaccharide) strengthened with proteins. It is shed during moulting (ecdysis)."},
+    {type:"fill",q:"The larval stage of prawn is called ___________.",ans:"nauplius",exp:"Prawn larva passes through nauplius → zoea → mysis → postlarva stages during development."},
+    {type:"mcq",q:"Which arthropod class does Limulus (horseshoe crab) belong to?",opts:["Arachnida","Merostomata","Insecta","Crustacea"],ans:1,exp:"Limulus polyphemus belongs to class Merostomata (subphylum Chelicerata) — a living fossil."},
+    {type:"tf",q:"Cockroach has four pairs of walking legs.",opts:["True","False"],ans:1,exp:"Cockroach (Periplaneta) is an insect and has three pairs (six) of walking legs, one pair of antennae, and two pairs of wings."},
+    {type:"mcq",q:"Which structure in prawn is used for osmoregulation?",opts:["Maxillary gland","Green gland","Both","Gill"],ans:2,exp:"Antennal gland (green gland) is the main excretory/osmoregulatory organ in prawns (Crustacea)."},
+    {type:"mcq",q:"Scorpion belongs to class:",opts:["Insecta","Myriapoda","Arachnida","Crustacea"],ans:2,exp:"Scorpions belong to class Arachnida (4 pairs of walking legs, no antennae, chelicerae & pedipalps present)."},
+    {type:"short",q:"Name the mouthparts of cockroach and state their functions.",ans:"Labrum (upper lip – food pushing), mandibles (biting/chewing), maxillae (manipulate/taste food), hypopharynx (tongue – taste/salivary passage), labium (lower lip – food pushing). Cockroach has biting-chewing type mouthparts."},
+    {type:"tf",q:"Scolopendra (centipede) belongs to class Chilopoda.",opts:["True","False"],ans:0,exp:"Scolopendra is a centipede belonging to class Chilopoda (subphylum Myriapoda) — one pair of legs per segment."},
+    {type:"mcq",q:"In prawn, the respiratory organ is:",opts:["Lung book","Gill (branchia)","Trachea","Skin"],ans:1,exp:"Prawns breathe using gills (branchia) located in the branchial chamber under the carapace."},
+    {type:"long",q:"Describe the general characters of Phylum Arthropoda.",ans:"(1) Bilaterally symmetrical, triploblastic, coelomate. (2) Body segmented (head, thorax, abdomen). (3) Exoskeleton of chitin — shed by moulting/ecdysis. (4) Jointed appendages — one pair per segment. (5) Open circulatory system with haemocoel. (6) Excretion: green gland (crustaceans), Malpighian tubules (insects). (7) Compound eyes. (8) Ventral nerve cord. Largest animal phylum (~80% of all animal species)."},
+  ]
+},
+{
+  date:"Jun 12", day:"Thursday", subj:"zoo", label:"Zoology",
+  topic:"Onychophora & Phylum Mollusca",
+  modules:"Module III – Units 3.1 – 3.5",
+  questions:[
+    {type:"mcq",q:"Peripatus is considered a 'connecting link' between:",opts:["Annelida and Arthropoda","Mollusca and Echinodermata","Platyhelminthes and Nematoda","Arthropoda and Chordata"],ans:0,exp:"Peripatus (Onychophora) combines annelid features (nephridia, thin cuticle) and arthropod features (tracheae, claws) — a living connecting link."},
+    {type:"fill",q:"The shell-secreting tissue in Mollusca is called ___________.",ans:"mantle",exp:"The mantle is a fold of body wall that secretes the calcium carbonate shell in molluscs."},
+    {type:"mcq",q:"Neopilina (Monoplacophora) is significant because it shows:",opts:["Radial symmetry","Metamerism in Mollusca","Parasitism","Bioluminescence"],ans:1,exp:"Neopilina displays metamerism (segmentation), suggesting molluscs may have evolved from segmented ancestors — linking Annelida and Mollusca."},
+    {type:"mcq",q:"Radula is a characteristic feeding structure of:",opts:["All Mollusca","Mollusca except Pelecypoda","Echinodermata","Arthropoda"],ans:1,exp:"Radula (ribbon-like rasping organ) is present in most molluscs but absent in Pelecypoda (bivalves) which are filter feeders."},
+    {type:"tf",q:"Sepia (cuttlefish) is a Cephalopod.",opts:["True","False"],ans:0,exp:"Sepia belongs to class Cephalopoda. It has tentacles, ink gland, internal shell (cuttlebone), and is highly evolved."},
+    {type:"match",q:"Match the mollusc class with the representative:",pairs:[["Gastropoda","Pila (apple snail)"],["Pelecypoda","Perna (mussels)"],["Cephalopoda","Sepia (cuttlefish)"],["Scaphopoda","Dentalium (tusk shell)"]],exp:"Gastropoda: asymmetrical, torsion; Pelecypoda: bivalves, filter feeders; Cephalopoda: most advanced, tentacles; Scaphopoda: tusk-shaped shell open both ends."},
+    {type:"short",q:"What is the economic importance of Mollusca?",ans:"(1) Food: oysters, mussels, squids, snails. (2) Pearl production: Pinctada (pearl oyster). (3) Jewellery: shells used for ornaments. (4) Shell lime: building material. (5) Harmful: garden snails damage crops; Teredo (shipworm) damages wooden ships."},
+    {type:"tf",q:"Chiton (Polyplacophora) has eight dorsal shell plates.",opts:["True","False"],ans:0,exp:"Chiton has 8 overlapping shell plates on the dorsal surface — unique to class Polyplacophora."},
+    {type:"mcq",q:"The ink gland in Sepia produces ink that is used for:",opts:["Feeding","Defence (escape from predators)","Digestion","Reproduction"],ans:1,exp:"Sepia releases dark ink (melanin + mucus) from its ink gland to cloud the water and escape predators."},
+    {type:"long",q:"Describe the general characters of Phylum Mollusca and its classification.",ans:"Characters: (1) Soft-bodied, unsegmented, bilaterally symmetrical. (2) Body: head-foot + visceral mass. (3) Mantle secretes shell. (4) Radula for feeding (absent in bivalves). (5) Open circulatory system (closed in Cephalopoda). (6) Excretion by metanephridia. Classes: Monoplacophora (Neopilina), Polyplacophora (Chiton), Aplacophora (Neomenia), Gastropoda (Pila), Scaphopoda (Dentalium), Pelecypoda/Bivalvia (Perna), Cephalopoda (Sepia, Octopus)."},
+  ]
+},
+{
+  date:"Jun 13", day:"Friday", subj:"zoo", label:"Zoology",
+  topic:"Phylum Echinodermata – Characters, Classes & Water Vascular System",
+  modules:"Module IV – Units 4.1, 4.2 & 4.3",
+  questions:[
+    {type:"mcq",q:"Echinoderms are unique in the animal kingdom because they show:",opts:["Bilateral symmetry only","Pentaradial symmetry as adults","Radial symmetry as larvae","Asymmetry"],ans:1,exp:"Adult echinoderms have pentaradial (5-fold radial) symmetry, while larvae are bilaterally symmetrical."},
+    {type:"fill",q:"The water vascular system of Echinodermata opens to the outside through the ___________.",ans:"madreporite",exp:"Madreporite is a sieve-like plate on the aboral surface through which sea water enters the water vascular system."},
+    {type:"mcq",q:"Tube feet (podia) in echinoderms are used for:",opts:["Only respiration","Only feeding","Locomotion, feeding, and respiration","Only reproduction"],ans:2,exp:"Tube feet function in locomotion (walking, adhering), feeding (opening bivalve shells in Asterias), and gas exchange."},
+    {type:"mcq",q:"Which echinoderm class lacks arms and has a leathery body wall?",opts:["Asteroidea","Ophiuroidea","Holothuroidea","Echinoidea"],ans:2,exp:"Holothuroidea (sea cucumbers) lack arms, have a soft leathery body, and are elongated along the oral-aboral axis."},
+    {type:"tf",q:"Echinodermata is the only invertebrate phylum with deuterostome development.",opts:["True","False"],ans:0,exp:"Echinoderms are deuterostomes (blastopore forms anus, coelom by enterocoely) — making them the closest invertebrate relatives of chordates."},
+    {type:"match",q:"Match the echinoderm class with its representative:",pairs:[["Asteroidea","Asterias (sea star)"],["Ophiuroidea","Ophiothrix (brittle star)"],["Echinoidea","Echinus (sea urchin)"],["Crinoidea","Sea lily / Feather star"]],exp:"Asteroidea: arms not distinct from disc. Ophiuroidea: arms sharply distinct from disc. Echinoidea: no arms, spines. Crinoidea: arms with pinnules, most primitive."},
+    {type:"short",q:"Name three larval forms found in Echinodermata and the class they belong to.",ans:"(1) Bipinnaria → Asteroidea (sea stars). (2) Pluteus → Ophiuroidea / Echinoidea. (3) Doliolaria → Holothuroidea & Crinoidea. (4) Auricularia → Holothuroidea. Larvae are free-swimming and bilaterally symmetrical."},
+    {type:"tf",q:"Sea cucumbers can expel their internal organs (evisceration) as a defence mechanism.",opts:["True","False"],ans:0,exp:"Evisceration in sea cucumbers: they expel viscera (gut, respiratory trees) through the body wall to distract predators; organs regenerate."},
+    {type:"mcq",q:"The aristotle's lantern is found in:",opts:["Sea stars","Sea urchins","Brittle stars","Sea cucumbers"],ans:1,exp:"Aristotle's lantern is a complex 5-part jaw apparatus in Echinoidea (sea urchins) used for scraping algae from rocks."},
+    {type:"long",q:"Describe the water vascular system of Asterias (sea star).",ans:"Components: madreporite (entry of water) → stone canal → ring canal (around mouth) → 5 radial canals → lateral canals → ampullae → tube feet (podia). Each tube foot: sucker at tip, ampulla acts as hydraulic pump. Mechanism: ampulla contracts → water into tube foot → extends & adheres; retractor muscles pull. Functions: locomotion, feeding (everts stomach into prey), gas exchange, sensation."},
+  ]
+},
+{
+  date:"Jun 14", day:"Saturday", subj:"zoo", label:"Zoology",
+  topic:"Apiculture, Pearl Culture & Zoology Revision",
+  modules:"Module V – Units 5.1 & 5.2",
+  questions:[
+    {type:"mcq",q:"The queen bee is fertilised by the drone during:",opts:["Swarming","Nuptial flight","Waggle dance","Hibernation"],ans:1,exp:"Nuptial (mating) flight: the queen mates with multiple drones in the air. Drones die after mating; queen stores sperm for life."},
+    {type:"fill",q:"The dance performed by honeybees to indicate food source direction and distance is called ___________.",ans:"waggle dance",exp:"Waggle dance (described by Karl von Frisch): the duration and direction of the waggle run encodes distance and direction relative to the sun."},
+    {type:"mcq",q:"Which institute in Kerala is known for sericulture research?",opts:["CMFRI","Central Silk Board / KSCB","NIO","ZSI"],ans:1,exp:"Central Silk Board (CSB) and Kerala State Cocoon and Silk Board (KSCB) promote sericulture in Kerala. CSB's regional stations are found in various states."},
+    {type:"tf",q:"Pearl formation is a response to irritation caused by a foreign particle inside the mollusc.",opts:["True","False"],ans:0,exp:"Pearl forms when an irritant (sand, parasite) enters the mantle cavity; the mollusc secretes nacre (calcium carbonate + conchiolin) around it in concentric layers."},
+    {type:"mcq",q:"The worker bees are:",opts:["Fertile females","Infertile females","Males","Both fertile and infertile females"],ans:1,exp:"Worker bees are underdeveloped (infertile) females. They perform all tasks: foraging, nursing, comb building, guarding."},
+    {type:"match",q:"Match the applied zoology branch with the organism/product:",pairs:[["Apiculture","Honey and beeswax from Apis"],["Sericulture","Silk from Bombyx mori"],["Pearl culture","Pearl from Pinctada"],["Vermiculture","Compost from earthworms"]],exp:"Apiculture=bee keeping, Sericulture=silk worm rearing, Pearl culture=oyster farming, Vermiculture=earthworm composting."},
+    {type:"short",q:"Describe the three castes of honeybees and their roles.",ans:"(1) Queen: one per colony, fertile female, lays up to 2000 eggs/day, secretes queen substance (9-ODA pheromone). (2) Workers: infertile females, 20,000–80,000 per hive, perform foraging, nursing, comb building, guarding. (3) Drones: males, only function is mating with queen during nuptial flight, expelled from hive in winter."},
+    {type:"tf",q:"CMFRI (Central Marine Fisheries Research Institute) is located in Kochi, Kerala.",opts:["True","False"],ans:0,exp:"CMFRI headquarters is in Kochi (Cochin), Kerala. It conducts research on marine fisheries, aquaculture, and mariculture."},
+    {type:"mcq",q:"Nucleated pearl culture was pioneered by:",opts:["Charles Darwin","Mikimoto Kōkichi","Louis Pasteur","Antonie van Leeuwenhoek"],ans:1,exp:"Mikimoto Kōkichi (Japanese entrepreneur) developed the technique of producing cultured pearls in Pinctada fucata in the late 19th century."},
+    {type:"long",q:"Describe the process of pearl culture. Mention the organisms and institutes involved.",ans:"Pearl oyster: Pinctada fucata (Indian coast), Pinctada margaritifera. Process: (1) Collect seed oysters from sea. (2) Surgery: mantle tissue piece from donor + shell bead nucleus → implanted into gonad of recipient. (3) Oysters suspended in cages/rafts in sea for 1-2 years. (4) Pearl harvested. Types: blister pearl, mabe pearl, round pearl. Institutes: Central Marine Fisheries Research Institute (CMFRI), Kochi; Marine Products Export Development Authority (MPEDA); Vizhinjam Marine Research Station."},
+  ]
+},
+{
+  date:"Jun 15", day:"Sunday", subj:"bot", label:"Botany",
+  topic:"Plant Anatomy Basics – Cell Wall & Non-living Inclusions",
+  modules:"Module I – Units 1, 2, 3 & 4",
+  questions:[
+    {type:"mcq",q:"The middle lamella of cell wall is composed of:",opts:["Cellulose","Pectin (calcium pectate)","Lignin","Suberin"],ans:1,exp:"Middle lamella (shared between adjacent cells) is made of calcium and magnesium pectate (pectin) — acts as cementing layer."},
+    {type:"fill",q:"Plasmodesmata are cytoplasmic strands that connect adjacent cells through ___________.",ans:"pits / pit fields",exp:"Plasmodesmata pass through pit fields in the primary wall, allowing symplastic communication between plant cells."},
+    {type:"mcq",q:"Lignin is deposited in:",opts:["Primary cell wall only","Middle lamella only","Secondary cell wall","Plasmalemma"],ans:2,exp:"Lignin impregnates the secondary cell wall of xylem elements (tracheids, vessels) providing rigidity and waterproofing."},
+    {type:"tf",q:"Suberin is found in the Casparian strip of the endodermis.",opts:["True","False"],ans:0,exp:"Casparian strip is a band of suberin (and lignin) in the radial and transverse walls of endodermal cells, regulating water/ion movement into xylem."},
+    {type:"mcq",q:"Calcium oxalate crystals in plant cells are an example of:",opts:["Living inclusions","Non-living inclusions (ergastic substances)","Cell organelles","Enzymes"],ans:1,exp:"Ergastic substances (non-living inclusions) are metabolic by-products stored in cells: crystals, starch grains, oils, latex, resins, tannins."},
+    {type:"short",q:"Distinguish between primary and secondary cell walls.",ans:"Primary cell wall: thin, flexible, made of cellulose+hemicellulose+pectin, present in all young living cells, allows growth. Secondary cell wall: thick, rigid, deposited inside primary wall after cell stops growing, made of cellulose+lignin, present in xylem/sclerenchyma, provides mechanical support."},
+    {type:"mcq",q:"Latex is produced and stored in:",opts:["Laticifer cells","Collenchyma","Sclerenchyma","Epidermis"],ans:0,exp:"Laticifers are specialised cells or vessels that produce and store latex (e.g., in Euphorbia, Papaver, Ficus, Hevea brasiliensis)."},
+    {type:"tf",q:"Cutin is a waterproofing substance found in the cuticle of leaf epidermis.",opts:["True","False"],ans:0,exp:"Cutin is a wax-like lipid polymer that impregnates the outer epidermal cell walls and forms the cuticle, reducing water loss."},
+    {type:"mcq",q:"Tannins in plant cells primarily function as:",opts:["Food storage","Defence against herbivores and pathogens","Photosynthesis","Growth regulators"],ans:1,exp:"Tannins are polyphenols stored in bark, leaves, and seeds; they are astringent and protect against herbivores, fungi, and bacteria."},
+    {type:"long",q:"Describe the structure and chemical composition of the plant cell wall.",ans:"Plant cell wall layers: (1) Middle lamella (outermost, shared, calcium pectate). (2) Primary cell wall: thin, extensible, cellulose microfibrils in hemicellulose and pectin matrix, traversed by plasmodesmata. (3) Secondary cell wall (innermost, in mature cells): thick, 3 layers (S1/S2/S3), mostly cellulose + lignin impregnation. Pits: simple pit (in parenchyma) and bordered pit (in tracheids/vessels). Chemical composition: cellulose (structural), hemicellulose (matrix), pectin (cementing), lignin (rigidity), suberin/cutin (waterproofing), proteins."},
+  ]
+},
+{
+  date:"Jun 16", day:"Monday", subj:"bot", label:"Botany",
+  topic:"Meristems & Permanent Tissues",
+  modules:"Module II – Units 5, 6a, 6b & 7",
+  questions:[
+    {type:"mcq",q:"The apical meristem at the shoot tip is explained by the Tunica-Corpus theory. Tunica forms the:",opts:["Cortex only","Epidermis (outer layers)","Pith","Vascular tissue"],ans:1,exp:"Tunica (1-2 outer layers) divides anticlinally to form the epidermis. Corpus (inner mass) divides in multiple planes to form the bulk of shoot."},
+    {type:"fill",q:"The meristem located at the base of internodes in grasses is called ___________ meristem.",ans:"intercalary",exp:"Intercalary meristems (intercalated between mature tissues) are responsible for re-growth of grass after mowing or grazing."},
+    {type:"mcq",q:"Korper-Kappe theory of root apex was proposed by:",opts:["Schmidt","Hanstein","Schüepp","Nageli"],ans:2,exp:"Schüepp (1917) proposed the Körper-Kappe (body-cap) theory for root apical organisation, distinguishing two cytohistological zones."},
+    {type:"tf",q:"Collenchyma is a living tissue providing flexible mechanical support in young stems.",opts:["True","False"],ans:0,exp:"Collenchyma has thickened (pectin-rich) cell walls but is living at maturity. It supports young stems, petioles and leaf midribs."},
+    {type:"mcq",q:"Which permanent tissue is responsible for storage and photosynthesis?",opts:["Collenchyma","Sclerenchyma","Parenchyma","Xylem"],ans:2,exp:"Parenchyma is the most versatile tissue: storage (starch, water), photosynthesis (chlorenchyma), wound healing, secretion."},
+    {type:"match",q:"Match the shoot apex theory with its key concept:",pairs:[["Apical cell theory","Single apical cell divides to give rise to all tissues (Pteridophytes)"],["Histogen theory","Three distinct histogens: dermatogen, periblem, plerome (Hanstein)"],["Tunica-Corpus theory","Two zones: Tunica (anticlinal divisions) + Corpus (all planes) (Schmidt)"]],exp:"Apical cell: ferns/mosses. Histogen: proposed for angiosperms but not universally accepted. Tunica-Corpus: most widely accepted for angiosperm shoot apex."},
+    {type:"short",q:"What are laticifers? Classify them.",ans:"Laticifers are specialised cells or ducts containing latex. Types: (1) Non-articulated laticifers – single cells, may be branched (e.g., Euphorbia, Nerium, Vinca). (2) Articulated laticifers – formed by fusion of cells in a row; anastomosed (network-forming, e.g., Hevea, Papaver) or non-anastomosed (e.g., Allium)."},
+    {type:"tf",q:"Sclerenchyma cells are dead at maturity.",opts:["True","False"],ans:0,exp:"Sclerenchyma (fibres and sclereids) are dead at maturity — their primary function is mechanical support, and the protoplast is absent."},
+    {type:"mcq",q:"Sieve tubes and companion cells are components of:",opts:["Xylem","Phloem","Collenchyma","Cork"],ans:1,exp:"Phloem consists of sieve tubes (conduct organic solutes), companion cells, phloem parenchyma, and phloem fibres."},
+    {type:"long",q:"Compare the three theories of shoot apex organisation.",ans:"(1) Apical cell theory (Hofmeister, Nägeli): single large apical cell at apex; divides to produce all tissues. Valid for bryophytes and pteridophytes. (2) Histogen theory (Hanstein, 1868): three histogens — dermatogen (→epidermis), periblem (→cortex), plerome (→stele). Not universally applicable. (3) Tunica-Corpus theory (Schmidt, 1924): most accepted for angiosperms. Tunica: 1-2 cell layers, anticlinal divisions → epidermis. Corpus: inner mass, all planes of division → ground tissue + vascular. Limitations: boundary not always clear."},
+  ]
+},
+{
+  date:"Jun 17", day:"Tuesday", subj:"bot", label:"Botany",
+  topic:"Tissue Systems, Stomata & Primary/Secondary Structure",
+  modules:"Module III & IV – Units 8a, 8b, 9 & 10",
+  questions:[
+    {type:"mcq",q:"The anomocytic type of stoma is also called:",opts:["Rubiaceous type","Ranunculaceous type","Cruciferous type","Graminaceous type"],ans:1,exp:"Anomocytic (irregular-cell / Ranunculaceous) stomata: subsidiary cells are not distinct from surrounding epidermal cells."},
+    {type:"fill",q:"The vascular bundle that has phloem on both sides of xylem is called a ___________ bundle.",ans:"bicollateral",exp:"Bicollateral bundle: external phloem + xylem + internal phloem (e.g., Cucurbita, Solanaceae). External and internal phloem flank the xylem."},
+    {type:"mcq",q:"Secondary growth in dicot stems is initiated by:",opts:["Apical meristem","Vascular cambium","Cork cambium","Intercalary meristem"],ans:1,exp:"Vascular cambium (lateral meristem) produces secondary xylem (wood) towards inside and secondary phloem towards outside."},
+    {type:"tf",q:"Monocot stems generally do not undergo secondary growth.",opts:["True","False"],ans:0,exp:"Monocot stems typically lack a continuous vascular cambium, so secondary growth is absent (exceptions: Dracaena, Yucca with anomalous growth)."},
+    {type:"mcq",q:"Annual rings (growth rings) in wood are formed due to:",opts:["Seasonal variation in cambial activity","Nutrient availability","Water availability only","Cell division in pith"],ans:0,exp:"Annual rings: in spring, cambium produces large thin-walled vessels (early wood/spring wood); in autumn, small thick-walled cells (late wood/autumn wood) — visible as concentric rings."},
+    {type:"mcq",q:"Lenticels are found in:",opts:["Primary epidermis","Cork (bark)","Xylem","Phloem"],ans:1,exp:"Lenticels are porous openings in the cork (periderm/bark) that allow gas exchange in stems and roots with secondary growth."},
+    {type:"short",q:"What is dendrochronology? How is it useful?",ans:"Dendrochronology: the scientific study of tree rings (annual growth rings) to date events and environmental changes. Each ring = 1 year; wide rings = favourable year; narrow rings = drought/stress. Uses: dating historical wood samples, studying past climates (dendroclimatology), archaeology, ecology."},
+    {type:"tf",q:"Heartwood is physiologically active while sapwood is inactive.",opts:["True","False"],ans:1,exp:"Sapwood (outer, lighter) is the active xylem conducting water and minerals. Heartwood (inner, darker) is dead, non-conducting, filled with tannins/resins/oils — provides structural support."},
+    {type:"mcq",q:"In a typical dicot root, the vascular bundle is:",opts:["Collateral, open","Radial","Bicollateral","Concentric, amphicribal"],ans:1,exp:"Dicot root has a radial vascular bundle: xylem and phloem alternate on separate radii (not same radius). Xylem is exarch (develops outwards)."},
+    {type:"long",q:"Describe secondary growth in dicot stems with a diagram description.",ans:"Process: (1) Primary structure: epidermis, cortex, primary vascular bundles (collateral, open), pith. (2) Fascicular cambium (between primary xylem and phloem) joins with interfascicular cambium (from parenchyma) → complete vascular cambium ring. (3) Cambium divides: inward → secondary xylem (wood); outward → secondary phloem. (4) Medullary rays formed. (5) Cork cambium (phellogen) arises in outer cortex → periderm (phellem=cork + phelloderm). (6) Bark = secondary phloem + periderm. Annual rings formed by differential growth in spring vs autumn."},
+  ]
+},
+{
+  date:"Jun 18", day:"Wednesday", subj:"bot", label:"Botany",
+  topic:"Anomalous Growth, Adaptive Anatomy & Full Revision",
+  modules:"Module IV & V – Units 11–15",
+  questions:[
+    {type:"mcq",q:"Anomalous secondary growth in Bignonia is characterised by:",opts:["Included phloem","Successive cambia","Four-lobed xylem with phloem islands","Normal secondary growth"],ans:0,exp:"Bignonia shows included phloem (interxylary phloem) — strands of phloem are included within the secondary xylem due to unequal cambial activity."},
+    {type:"fill",q:"The specialised tissue that plugs the vessels of heartwood is called ___________.",ans:"tyloses",exp:"Tyloses are balloon-like ingrowths of parenchyma cells (via pit pairs) into xylem vessels, plugging them in heartwood formation."},
+    {type:"mcq",q:"Hydrophytes are adapted to aquatic life by having:",opts:["Thick cuticle","Sunken stomata","Aerenchyma (air spaces)","Deep roots"],ans:2,exp:"Aerenchyma (air-filled lacunae) provides buoyancy and oxygen storage for underwater organs in hydrophytes (e.g., Nymphaea, Hydrilla)."},
+    {type:"tf",q:"Epiphytes obtain nutrients from the host plant (are parasitic).",opts:["True","False"],ans:1,exp:"Epiphytes grow on other plants for physical support only — they are not parasitic. They obtain water/nutrients from rain and air (e.g., Vanda orchid, Tillandsia)."},
+    {type:"mcq",q:"Velamen is a multi-layered epidermis found in roots of:",opts:["Xerophytes","Hydrophytes","Epiphytic orchids","Mangroves"],ans:2,exp:"Velamen is a spongy, dead, multi-layered epidermis in roots of epiphytic orchids (Vanda) that absorbs and stores atmospheric moisture."},
+    {type:"mcq",q:"In wound healing, the tissue that proliferates to cover the wound is called:",opts:["Callus","Tyloses","Aerenchyma","Lenticels"],ans:0,exp:"Callus is an undifferentiated mass of parenchyma cells produced at wound sites by cambium activity, eventually forming wound periderm."},
+    {type:"short",q:"Compare the anatomical adaptations of xerophytes and hydrophytes.",ans:"Xerophytes: thick cuticle, sunken/few stomata, reduced leaf surface, dense hair, succulent water storage tissue, deep roots. Hydrophytes: thin/absent cuticle, stomata on upper surface (floating leaves), aerenchyma for buoyancy, reduced root system, submerged leaves with no stomata."},
+    {type:"tf",q:"In grafting, the scion is the rooted portion and the stock is the shoot grafted onto it.",opts:["True","False"],ans:1,exp:"Stock = rooted plant. Scion = shoot/bud grafted onto it. Cambium of both must align for successful union. Used for propagation of roses, mangoes, etc."},
+    {type:"mcq",q:"Abscission of leaves is associated with:",opts:["Lateral meristem","Abscission layer at petiole base","Vascular cambium","Intercalary meristem"],ans:1,exp:"Abscission layer: a zone of specialised parenchyma at the base of the petiole that weakens due to ethylene, causing leaf fall."},
+    {type:"long",q:"Write a comprehensive note on the anatomy of epiphytes with reference to Vanda (orchid).",ans:"Vanda (epiphytic orchid): (1) Aerial roots: covered by velamen (multiple dead hygroscopic layers that absorb rain water rapidly). Beneath velamen = exodermis with Casparian strips → controls entry of water. Cortex with chloroplasts (photosynthetic). (2) Stem: succulent, stores water. (3) Leaves: thick, leathery, with thick cuticle. CAM photosynthesis (stomata open at night). (4) Roots anchor on tree bark — not parasitic. (5) Water absorption entirely from atmosphere/rain via velamen. Adaptive significance: survival on nutrient-poor aerial substrates without soil."},
+  ]
+},
+{
+  date:"Jun 19", day:"Thursday", subj:"rev", label:"EXAM DAY",
+  topic:"🎓 Exam Day – Light Revision & Best of Luck!",
+  modules:"All Subjects – Final Quick Test",
+  questions:[
+    {type:"mcq",q:"Which of the following is the non-reducing disaccharide?",opts:["Maltose","Lactose","Sucrose","Cellobiose"],ans:2,exp:"Sucrose is non-reducing — both anomeric OH groups are involved in the glycosidic bond."},
+    {type:"mcq",q:"Peripatus is a connecting link between Annelida and:",opts:["Mollusca","Arthropoda","Echinodermata","Chordata"],ans:1,exp:"Peripatus (Onychophora) shows characters of both Annelida (nephridia, thin cuticle, metamerism) and Arthropoda (tracheae, claws, haemocoel)."},
+    {type:"mcq",q:"Velamen in epiphytic roots helps in:",opts:["Nitrogen fixation","Absorption of atmospheric moisture","Photosynthesis","Anchorage"],ans:1,exp:"Velamen — multi-layered spongy epidermis of epiphytic orchid roots — rapidly absorbs water from rain and atmosphere."},
+    {type:"tf",q:"The water vascular system of echinoderms is unique to this phylum.",opts:["True","False"],ans:0,exp:"Water vascular system (WVS) is a hydraulic system unique to Echinodermata, used for locomotion, feeding, and gas exchange via tube feet."},
+    {type:"fill",q:"The Henderson-Hasselbalch equation relates pH to pKa and the ratio of ___________ to ___________.",ans:"conjugate base [A⁻] to weak acid [HA]",exp:"pH = pKa + log([A⁻]/[HA]). Useful for calculating buffer pH."},
+    {type:"mcq",q:"Secondary growth in dicots is initiated by:",opts:["Apical meristem","Vascular cambium","Cork cambium","Pericycle"],ans:1,exp:"Vascular cambium (fascicular + interfascicular) forms a complete ring and divides to produce secondary xylem and phloem."},
+    {type:"mcq",q:"In honeybees, the waggle dance communicates:",opts:["Presence of queen","Distance and direction of food source","Danger signal","Mating readiness"],ans:1,exp:"Waggle dance (described by Karl von Frisch): angle of waggle run = direction relative to sun; duration = distance to food."},
+    {type:"tf",q:"Colloidal particles show Brownian motion.",opts:["True","False"],ans:0,exp:"Brownian motion (random zig-zag movement of colloidal particles) is due to unequal bombardment by solvent molecules — helps keep colloid stable."},
+    {type:"mcq",q:"Tyloses are found in:",opts:["Phloem","Heartwood xylem vessels","Cortex","Epidermis"],ans:1,exp:"Tyloses are balloon-like overgrowths of parenchyma into xylem vessels, plugging them in heartwood — making wood resistant to decay and insect attack."},
+    {type:"long",q:"Write short notes on any THREE: (a) Mutarotation (b) Tyndall effect (c) Abscission layer (d) Nuptial flight in honeybees.",ans:"(a) Mutarotation: change in specific optical rotation of a sugar solution due to interconversion of α and β anomers in equilibrium. e.g., α-D-glucose (+112°) → equilibrium mixture +52.7°. (b) Tyndall effect: scattering of light beam by colloidal particles making path visible — e.g., beam of light in colloidal gold or milk. Used to distinguish colloid from true solution. (c) Abscission layer: zone of parenchyma at base of petiole; ethylene promotes formation; separation layer weakens by hydrolytic enzymes; protective layer of cork seals below — causes leaf fall. (d) Nuptial flight: virgin queen takes flight and mates with 10-15 drones at altitude; drones die after mating; queen returns with stored sperm (~5 million) for lifetime egg laying."},
+  ]
+}
+];
+
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+let currentDay=null, currentQ=0, answers=[], submitted=[];
+
+// ═══════════════════════════════════════════════════════════
+//  BUILD TIMETABLE
+// ═══════════════════════════════════════════════════════════
+function buildGrid(){
+  const grid=document.getElementById('days-grid');
+  DAYS.forEach((d,i)=>{
+    const card=document.createElement('div');
+    card.className=`day-card ${d.subj}`;
+    card.style.animationDelay=`${i*0.04}s`;
+    const icon={chem:'🧪',zoo:'🦋',bot:'🌿',rev:'🎓'}[d.subj];
+    card.innerHTML=`
+      <div class="day-num">${d.date} · ${d.day}</div>
+      <div class="day-subj ${d.subj}">${icon} ${d.label}</div>
+      <div class="day-title">${d.topic}</div>
+      <div class="day-meta">${d.modules} · ${d.questions.length} questions</div>
+      <button class="start-btn ${d.subj}" onclick="openDay(${i})">Start Test →</button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODAL OPEN / CLOSE
+// ═══════════════════════════════════════════════════════════
+function openDay(idx){
+  currentDay=DAYS[idx];
+  currentQ=0;
+  answers=new Array(currentDay.questions.length).fill(null);
+  submitted=new Array(currentDay.questions.length).fill(false);
+
+  const tag=document.getElementById('m-tag');
+  tag.className=`subj-tag ${currentDay.subj}`;
+  const icon={chem:'🧪',zoo:'🦋',bot:'🌿',rev:'🎓'}[currentDay.subj];
+  tag.textContent=`${icon} ${currentDay.label}`;
+  document.getElementById('m-title').textContent=currentDay.topic;
+  document.getElementById('m-prog').className=`modal-progress-fill ${currentDay.subj}`;
+
+  document.getElementById('results-area').style.display='none';
+  document.getElementById('q-area').style.display='block';
+
+  renderQ();
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER QUESTION
+// ═══════════════════════════════════════════════════════════
+const TYPE_LABELS={mcq:'MCQ',tf:'True / False',fill:'Fill in the Blank',short:'Short Answer',long:'Long Answer',match:'Match the Following'};
+const TYPE_CLASSES={mcq:'mcq',tf:'tf',fill:'fill',short:'short',long:'long',match:'match'};
+
+function renderQ(){
+  const qs=currentDay.questions;
+  const q=qs[currentQ];
+  const total=qs.length;
+
+  // progress
+  document.getElementById('m-prog').style.width=`${((currentQ)/total)*100}%`;
+  document.getElementById('q-counter').textContent=`Question ${currentQ+1} of ${total}`;
+
+  // type badge
+  const badge=document.getElementById('q-type-badge');
+  badge.className=`q-type-badge ${TYPE_CLASSES[q.type]}`;
+  badge.textContent=TYPE_LABELS[q.type];
+
+  // question text
+  document.getElementById('q-text').textContent=q.q;
+
+  // explanation
+  const exp=document.getElementById('q-explanation');
+  exp.className='explanation';
+  exp.innerHTML='';
+
+  // input area
+  const area=document.getElementById('q-input-area');
+  area.innerHTML='';
+
+  if(q.type==='mcq'){
+    const div=document.createElement('div');
+    div.className='mcq-opts';
+    q.opts.forEach((o,i)=>{
+      const btn=document.createElement('button');
+      btn.className='mcq-opt'+(answers[currentQ]===i?' selected':'');
+      btn.textContent=`${String.fromCharCode(65+i)}) ${o}`;
+      if(submitted[currentQ]){
+        if(i===q.ans) btn.classList.add('correct');
+        else if(answers[currentQ]===i) btn.classList.add('wrong');
+        btn.disabled=true;
+      } else {
+        btn.onclick=()=>selectMCQ(i);
+      }
+      div.appendChild(btn);
+    });
+    area.appendChild(div);
+  } else if(q.type==='tf'){
+    const div=document.createElement('div');
+    div.className='tf-opts';
+    q.opts.forEach((o,i)=>{
+      const btn=document.createElement('button');
+      btn.className='tf-opt'+(answers[currentQ]===i?' selected':'');
+      btn.textContent=o;
+      if(submitted[currentQ]){
+        if(i===q.ans) btn.classList.add('correct');
+        else if(answers[currentQ]===i) btn.classList.add('wrong');
+        btn.disabled=true;
+      } else {
+        btn.onclick=()=>selectTF(i);
+      }
+      div.appendChild(btn);
+    });
+    area.appendChild(div);
+  } else if(q.type==='fill'){
+    const inp=document.createElement('input');
+    inp.type='text';inp.className='text-input';
+    inp.placeholder='Type your answer here…';
+    inp.value=answers[currentQ]||'';
+    if(submitted[currentQ]) inp.disabled=true;
+    inp.oninput=e=>answers[currentQ]=e.target.value;
+    area.appendChild(inp);
+  } else if(q.type==='short'||q.type==='long'){
+    const ta=document.createElement('textarea');
+    ta.className='text-input';
+    ta.rows=q.type==='long'?6:3;
+    ta.placeholder='Write your answer here…';
+    ta.value=answers[currentQ]||'';
+    if(submitted[currentQ]) ta.disabled=true;
+    ta.oninput=e=>answers[currentQ]=e.target.value;
+    area.appendChild(ta);
+  } else if(q.type==='match'){
+    const grid=document.createElement('div');
+    grid.className='match-grid';
+    // header
+    const h1=document.createElement('div');h1.style.cssText='font-weight:700;font-size:13px;color:#aaa;padding:4px 14px';h1.textContent='Column A';
+    const h2=document.createElement('div');h2.style.cssText='font-weight:700;font-size:13px;color:#aaa;padding:4px 14px';h2.textContent='Column B';
+    grid.appendChild(h1);grid.appendChild(h2);
+
+    const shuffled=[...q.pairs.map(p=>p[1])].sort(()=>Math.random()-.5);
+    if(!answers[currentQ]) answers[currentQ]=new Array(q.pairs.length).fill('');
+
+    q.pairs.forEach((pair,i)=>{
+      const lbl=document.createElement('div');lbl.className='match-label';lbl.textContent=pair[0];
+      const sel=document.createElement('select');sel.className='match-sel';
+      sel.innerHTML='<option value="">-- Select --</option>'+shuffled.map(s=>`<option value="${s}"${answers[currentQ][i]===s?' selected':''}>${s}</option>`).join('');
+      if(submitted[currentQ]) sel.disabled=true;
+      sel.onchange=e=>{const a=[...answers[currentQ]];a[i]=e.target.value;answers[currentQ]=a;};
+      grid.appendChild(lbl);grid.appendChild(sel);
+    });
+    area.appendChild(grid);
+  }
+
+  // show explanation if already submitted
+  if(submitted[currentQ] && q.exp){
+    exp.innerHTML=`<strong>Explanation:</strong> ${q.exp}`;
+    if(q.type==='short'||q.type==='long'||q.type==='fill')
+      exp.innerHTML+=`<br><strong>Model Answer:</strong> ${q.ans||q.exp}`;
+    exp.classList.add('show');
+  }
+
+  // nav buttons
+  document.getElementById('prev-btn').disabled=currentQ===0;
+  const nextBtn=document.getElementById('next-btn');
+  if(currentQ===currentDay.questions.length-1 && submitted.every(Boolean)){
+    nextBtn.textContent='See Results 🎉';
+    nextBtn.onclick=showResults;
+  } else {
+    nextBtn.textContent=submitted[currentQ]?(currentQ===currentDay.questions.length-1?'See Results 🎉':'Next →'):'Submit Answer ✓';
+    nextBtn.onclick=submitted[currentQ]?()=>nextQ():submitAnswer;
+  }
+}
+
+function selectMCQ(i){
+  if(submitted[currentQ]) return;
+  answers[currentQ]=i;
+  document.querySelectorAll('.mcq-opt').forEach((b,j)=>b.classList.toggle('selected',j===i));
+  document.getElementById('next-btn').textContent='Submit Answer ✓';
+  document.getElementById('next-btn').onclick=submitAnswer;
+}
+function selectTF(i){
+  if(submitted[currentQ]) return;
+  answers[currentQ]=i;
+  document.querySelectorAll('.tf-opt').forEach((b,j)=>b.classList.toggle('selected',j===i));
+  document.getElementById('next-btn').textContent='Submit Answer ✓';
+  document.getElementById('next-btn').onclick=submitAnswer;
+}
+
+function submitAnswer(){
+  submitted[currentQ]=true;
+  renderQ();
+}
+function nextQ(){
+  if(currentQ<currentDay.questions.length-1){currentQ++;renderQ();}
+  else showResults();
+}
+function prevQ(){if(currentQ>0){currentQ--;renderQ();}}
+
+// ═══════════════════════════════════════════════════════════
+//  RESULTS
+// ═══════════════════════════════════════════════════════════
+function showResults(){
+  document.getElementById('q-area').style.display='none';
+  const ra=document.getElementById('results-area');
+  ra.style.display='block';
+
+  const qs=currentDay.questions;
+  let correct=0,wrong=0,skip=0;
+  qs.forEach((q,i)=>{
+    if(q.type==='mcq'||q.type==='tf'){
+      if(answers[i]===q.ans) correct++;
+      else if(answers[i]===null) skip++;
+      else wrong++;
+    } else if(q.type==='fill'){
+      const ua=(answers[i]||'').trim().toLowerCase();
+      const ca=(Array.isArray(q.ans)?q.ans[0]:q.ans).toLowerCase();
+      if(ua===ca||ua.includes(ca.split(' ')[0])) correct++;
+      else if(!ua) skip++;
+      else wrong++;
+    } else {
+      if(answers[i]&&(answers[i]+'').trim().length>5) correct++;
+      else skip++;
+    }
+  });
+
+  const total=qs.length;
+  const pct=Math.round((correct/total)*100);
+  const color=currentDay.subj==='chem'?'#e85d8a':currentDay.subj==='zoo'?'#3fa8d4':'#5a8f6a';
+  const msgs=pct>=90?['Outstanding! 🌟','You absolutely nailed it!']:pct>=70?['Well done! 🎉','Great preparation!']:pct>=50?['Good effort! 💪','Keep revising!']:['Keep going! 📚','Every attempt teaches you more!'];
+  const circ=2*Math.PI*54;
+
+  ra.innerHTML=`
+    <div class="result-hero">
+      <div class="score-ring">
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          <circle class="ring-bg" cx="65" cy="65" r="54"/>
+          <circle class="ring-fill" cx="65" cy="65" r="54"
+            stroke="${color}"
+            stroke-dasharray="${circ}"
+            stroke-dashoffset="${circ - (pct/100)*circ}"
+            id="ring-anim"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-pct">${pct}%</div>
+          <div class="score-label">Score</div>
+        </div>
+      </div>
+      <div class="result-msg">${msgs[0]}</div>
+      <div class="result-sub">${msgs[1]}</div>
+    </div>
+    <div class="result-stats">
+      <div class="stat-box"><div class="stat-num green">${correct}</div><div class="stat-lbl">Correct</div></div>
+      <div class="stat-box"><div class="stat-num red">${wrong}</div><div class="stat-lbl">Incorrect</div></div>
+      <div class="stat-box"><div class="stat-num blue">${skip}</div><div class="stat-lbl">Skipped</div></div>
+    </div>
+    <div class="review-list">
+      <p style="font-weight:600;margin-bottom:12px;font-size:.9rem">Question Review</p>
+      ${qs.map((q,i)=>{
+        let cls='skip',icon='○';
+        if(q.type==='mcq'||q.type==='tf'){
+          if(answers[i]===q.ans){cls='ok';icon='✓';}
+          else if(answers[i]!==null){cls='bad';icon='✗';}
+        } else {
+          if(answers[i]&&(answers[i]+'').trim().length>5){cls='ok';icon='✓';}
+        }
+        return `<div class="review-item ${cls}"><div class="review-qnum">Q${i+1} · ${TYPE_LABELS[q.type]} ${icon}</div><div>${q.q.slice(0,90)}${q.q.length>90?'…':''}</div></div>`;
+      }).join('')}
+    </div>
+    <button class="redo-btn" onclick="openDay(${DAYS.indexOf(currentDay)})">Retake Test 🔄</button>
+  `;
+
+  // animate ring
+  setTimeout(()=>{
+    const ring=document.getElementById('ring-anim');
+    if(ring){ring.style.strokeDashoffset=`${circ-(pct/100)*circ}`;}
+  },100);
+}
+
+// close on overlay click
+document.getElementById('modal').addEventListener('click',function(e){
+  if(e.target===this) closeModal();
+});
+
+buildGrid();
+</script>
+</body>
+</html>
